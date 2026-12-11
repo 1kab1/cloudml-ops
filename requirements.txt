@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn
+joblib
+mlflow
+fastapi
+uvicorn
+pydantic
+prometheus-client
+pyyaml
