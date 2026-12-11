@@ -126,7 +126,7 @@ IBM Telco Customer Churn sample dataset.
 ## Project Status
 
 Core implementation completed and validated locally.
-GitHub-hosted CI/CD execution and public release verification are pending.
+Public GitHub repository, GitHub-hosted CI/CD and GHCR publishing verified.
 
 ## Machine Learning Pipeline
 
@@ -366,6 +366,29 @@ Pull requests perform validation without publishing.
 The container image requires separately generated model
 artifacts mounted into the models directory.
 
+
+### Public Container Image
+
+The verified container image is publicly available through GHCR.
+
+    docker pull ghcr.io/1kab1/cloudml-ops:latest
+
+Published image tags include `latest` and commit-specific SHA tags.
+
+[View the public container package](https://github.com/users/1kab1/packages/container/package/cloudml-ops)
+
+The image requires separately trained model artifacts.
+It does not contain the training dataset or trained model.
+
+### Remote CI/CD Verification
+
+- Continuous Integration: passed.
+- Docker Build and Integration: passed.
+- Linux dependency installation verified.
+- Automated training and container integration verified.
+- Public GHCR image publishing verified.
+- Anonymous registry manifest access verified.
+
 ### Local Quality Verification
 
     python -m ruff check src tests scripts
@@ -392,8 +415,8 @@ Local verification results:
 - MLflow tracking integration passed
 - Dataset integrity verification passed
 
-GitHub-hosted workflow execution and registry publishing
-remain pending until the repository is published.
+Both GitHub-hosted workflows completed successfully on Ubuntu 24.04.
+Container publishing and anonymous registry access have been verified.
 
 
 ## Kubernetes Deployment
@@ -426,6 +449,60 @@ CloudML Ops supports local Kubernetes deployment using Docker Desktop.
 - Persistent MLflow database and artifact storage
 - Kubernetes service discovery
 - Automatic pod replacement
+
+
+### Kubernetes Quick Start
+
+Prerequisites: Docker Desktop with Kubernetes enabled,
+Python dependencies installed, and sufficient cluster memory.
+
+Generate the model and build the local container image:
+
+    python scripts/download_dataset.py
+    python -m src.data.validate
+    python -m src.models.train
+    docker compose build api
+
+Confirm that the active Kubernetes context is docker-desktop:
+
+    kubectl config current-context
+
+For a fresh YAML-managed deployment:
+
+    kubectl apply -f k8s/namespace.yaml
+    kubectl apply -f k8s/storage.yaml
+    kubectl apply -f k8s/configmap.yaml
+
+Alternatively, provision the namespace and storage using
+Terraform after reviewing its execution plan.
+Do not manage these resources through both methods.
+
+Populate the model persistent volume:
+
+    kubectl apply -f k8s/model-loader.yaml
+    kubectl wait --for=condition=Ready pod/cloudml-model-loader -n cloudml-ops --timeout=120s
+    kubectl cp models/churn_model.joblib cloudml-ops/cloudml-model-loader:/app/models/churn_model.joblib
+    kubectl cp models/metrics.json cloudml-ops/cloudml-model-loader:/app/models/metrics.json
+    kubectl exec -n cloudml-ops cloudml-model-loader -- chmod 644 /app/models/churn_model.joblib /app/models/metrics.json
+    kubectl delete pod cloudml-model-loader -n cloudml-ops
+
+Deploy the application services:
+
+    kubectl apply -f k8s/api-deployment.yaml
+    kubectl apply -f k8s/api-service.yaml
+    kubectl apply -f k8s/mlflow-deployment.yaml
+    kubectl apply -f k8s/mlflow-service.yaml
+
+Verify deployment readiness:
+
+    kubectl rollout status deployment/cloudml-api -n cloudml-ops --timeout=300s
+    kubectl rollout status deployment/cloudml-mlflow -n cloudml-ops --timeout=300s
+    kubectl get deployments,pods,svc,pvc -n cloudml-ops
+
+If Prometheus Operator is already installed and configured
+with the matching release selector, enable monitoring:
+
+    kubectl apply -f k8s/service-monitor.yaml
 
 ### Local Access
 
