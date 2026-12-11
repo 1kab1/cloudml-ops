@@ -95,3 +95,75 @@ IBM Telco Customer Churn sample dataset.
 
 Under active development. Technologies listed in the stack include
 planned integrations that have not yet been implemented.
+
+## Machine Learning Pipeline
+
+- Stratified 80/20 train-test split
+- Median imputation and standard scaling
+- One-hot categorical encoding
+- 19 original features transformed into 45 model features
+- Leakage-safe preprocessing
+- Five-fold stratified cross-validation
+- Automated model selection using ROC-AUC
+
+### Model Comparison
+
+| Model | Mean CV ROC-AUC | Standard Deviation |
+|---|---:|---:|
+| Gradient Boosting | 0.8478 | 0.0122 |
+| Logistic Regression | 0.8461 | 0.0125 |
+| Random Forest | 0.8183 | 0.0123 |
+
+### Selected Model Performance
+
+Selected model: Gradient Boosting
+
+Evaluated on 1,409 held-out customer records.
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 80.62% |
+| ROC-AUC | 0.8434 |
+| Precision | 67.35% |
+| Recall | 52.41% |
+| F1-score | 0.5895 |
+| Average Precision | 0.6641 |
+
+## Experiment Tracking
+
+MLflow provides local experiment tracking using SQLite.
+
+- Parent and nested candidate training runs
+- Model hyperparameter logging
+- Cross-validation metric tracking
+- Dataset SHA-256 fingerprinting
+- Evaluation artifact logging
+- Joblib and Skops model serialization
+- Verified prediction consistency across saved models
+- Local experiment dashboard
+
+### Train the Models
+
+    python -m src.models.train
+
+### Launch MLflow
+
+    mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+
+Dashboard: http://127.0.0.1:5000
+
+## Current Testing Status
+
+- 25 automated tests passing
+- 45% overall source code coverage
+- Successful end-to-end training execution
+- Verified MLflow model loading
+- Matching predictions and probabilities on ten sampled records
+
+### Run Tests
+
+    python -m pytest -v --cov=src --cov-report=term-missing
+
+Automated integration coverage, API serving, containerization,
+CI/CD, infrastructure and monitoring are planned next.
+
