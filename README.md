@@ -1,5 +1,7 @@
 # CloudML Ops
 
+[![Release](https://img.shields.io/github/v/release/1kab1/cloudml-ops)](https://github.com/1kab1/cloudml-ops/releases/latest)
+
 [![CI](https://github.com/1kab1/cloudml-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/1kab1/cloudml-ops/actions/workflows/ci.yml)
 [![Docker](https://github.com/1kab1/cloudml-ops/actions/workflows/docker.yml/badge.svg)](https://github.com/1kab1/cloudml-ops/actions/workflows/docker.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
@@ -98,7 +100,7 @@ IBM Telco Customer Churn sample dataset.
 - [x] Terraform infrastructure
 - [x] Prometheus and Grafana monitoring
 - [x] Integration testing
-- [ ] Version 1.0.0 release
+- [x] Version 1.0.0 release
 
 ## Local Development
 
