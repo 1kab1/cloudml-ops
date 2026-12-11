@@ -218,3 +218,77 @@ model artifacts, allowing tests to run independently of the
 original dataset and a running HTTP server.
 
 
+
+## Docker Deployment
+
+CloudML Ops supports local containerized deployment using
+Docker and Docker Compose.
+
+### Container Features
+
+- Python 3.12.10 slim Linux base image
+- Pinned Linux-compatible Python dependencies
+- Non-root container execution
+- Read-only model artifact mounts
+- Automated container health checks
+- Dedicated Docker bridge network
+- Persistent MLflow database and artifact storage
+- Localhost-only service exposure
+
+### Prerequisites
+
+- Docker Engine
+- Docker Compose
+- Trained model and metrics files in the models directory
+
+Generate model artifacts before starting the services:
+
+    python -m src.models.train
+
+### Build and Start
+
+    docker compose build api
+    docker compose up -d --wait
+
+### Service Endpoints
+
+| Service | URL |
+|---|---|
+| FastAPI | http://127.0.0.1:8001 |
+| Swagger documentation | http://127.0.0.1:8001/docs |
+| MLflow tracking | http://127.0.0.1:5001 |
+
+### Container Management
+
+    docker compose ps
+    docker compose logs
+    docker compose down
+
+The MLflow named volume retains experiment records and
+artifacts when containers are removed and recreated.
+
+Do not use docker compose down -v unless persistent
+tracking data should also be deleted.
+
+### Integration Testing
+
+With Docker Compose services running:
+
+    python scripts/test_mlflow_docker.py
+
+Verified deployment results:
+
+- Successful Linux container image build
+- Dependency integrity checks passed
+- Non-root execution confirmed
+- Windows and Linux prediction consistency verified
+- Both Docker Compose services healthy
+- Remote MLflow metric and artifact logging verified
+- Database and artifact persistence verified
+- 45 automated tests passing
+- 65% overall source code coverage
+
+This deployment is intended for local development and
+demonstration. Production authentication, TLS and
+managed cloud infrastructure are not configured.
+
