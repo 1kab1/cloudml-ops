@@ -1,10 +1,10 @@
-﻿# CloudML Ops
+# CloudML Ops
 
 [![CI](https://github.com/1kab1/cloudml-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/1kab1/cloudml-ops/actions/workflows/ci.yml)
 [![Docker](https://github.com/1kab1/cloudml-ops/actions/workflows/docker.yml/badge.svg)](https://github.com/1kab1/cloudml-ops/actions/workflows/docker.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Tests](https://img.shields.io/badge/tests-47%20passed-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-65.24%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-58%20passed-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-70.02%25-brightgreen)
 
 An end-to-end cloud-native MLOps platform for customer churn prediction.
 
@@ -160,8 +160,8 @@ Dashboard: http://127.0.0.1:5000
 
 ## Current Testing Status
 
-- 47 automated tests passing
-- 65.24% overall source code coverage
+- 58 automated tests passing
+- 70.02% overall source code coverage
 - Successful end-to-end training execution
 - Verified MLflow model loading
 - Matching predictions and probabilities on ten sampled records
@@ -291,8 +291,8 @@ Verified deployment results:
 - Both Docker Compose services healthy
 - Remote MLflow metric and artifact logging verified
 - Database and artifact persistence verified
-- 47 automated tests passing
-- 65.24% overall source code coverage
+- 58 automated tests passing
+- 70.02% overall source code coverage
 
 This deployment is intended for local development and
 demonstration. Production authentication, TLS and
@@ -309,7 +309,7 @@ The project includes two GitHub Actions workflows.
 - Python 3.12.10 environment
 - Pinned Linux-compatible dependencies
 - Ruff linting and formatting checks
-- 47 automated tests
+- 58 automated tests
 - Minimum 65% source code coverage
 - HTML, XML and JUnit test reports
 - Automated report artifact uploads
@@ -359,8 +359,8 @@ artifacts mounted into the models directory.
 
 Local verification results:
 
-- 47 automated tests passed
-- 65.24% source code coverage
+- 58 automated tests passed
+- 70.02% source code coverage
 - Nine API container integration checks passed
 - MLflow tracking integration passed
 - Dataset integrity verification passed
@@ -487,4 +487,101 @@ k8s directory indiscriminately.
 - Local hostpath persistent storage
 - Local Terraform state
 - No public cloud deployment, authentication or TLS configuration
+
+
+## Observability and Monitoring
+
+CloudML Ops provides Prometheus instrumentation and a Grafana
+dashboard for operational monitoring of the prediction service.
+
+### Prometheus Metrics
+
+| Metric | Type |
+| --- | --- |
+| cloudml_http_requests_total | Counter |
+| cloudml_http_request_duration_seconds | Histogram |
+| cloudml_predictions_total | Counter |
+| cloudml_prediction_duration_seconds | Histogram |
+| cloudml_prediction_errors_total | Counter |
+| cloudml_model_ready | Gauge |
+
+The FastAPI application exposes metrics through GET /metrics.
+Metric scrapes are excluded from HTTP request statistics.
+Prediction counters track individual customers, including batch
+predictions. Customer information is not included in metric labels.
+
+### Kubernetes Monitoring
+
+The ServiceMonitor integrates with an existing Prometheus Operator
+installation using the release label monitoring.
+
+    kubectl apply -f k8s/service-monitor.yaml
+
+Both API replicas are scraped independently every 15 seconds.
+
+Access Prometheus and Grafana locally:
+
+    kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9091:9090
+
+    kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80
+
+### Grafana Dashboard
+
+Import monitoring/grafana/cloudml-dashboard.json into Grafana
+and select the existing Prometheus data source.
+
+The dashboard contains 10 panels covering:
+
+- Healthy API replicas
+- Model readiness
+- HTTP request rate
+- HTTP error rate
+- Request throughput
+- P95 HTTP request latency
+- Customer prediction distribution
+- P95 model inference latency
+- HTTP errors by endpoint
+- Model inference failures
+
+### Live Traffic Validation
+
+With the Kubernetes API port-forward running on port 8002:
+
+    python scripts/generate_traffic.py
+
+Measured synthetic traffic results:
+
+| Metric | Result |
+| --- | ---: |
+| Total requests | 120 |
+| Successful predictions | 108 |
+| Intentional HTTP 422 responses | 12 |
+| Churn predictions | 19 |
+| No-churn predictions | 89 |
+| Unexpected request failures | 0 |
+| Healthy Prometheus targets | 2/2 |
+| Ready model replicas | 2/2 |
+
+### Monitoring Quality Assurance
+
+- 58 automated tests passed.
+- Overall statement coverage: 70.02%.
+- API module statement coverage: 100%.
+- Monitoring module statement coverage: 100%.
+- All nine Docker API integration checks passed.
+- Grafana visualization verified against live Kubernetes metrics.
+
+### Limitations
+
+Monitoring measures operational performance and prediction
+distribution, not live model accuracy or data drift.
+Traffic validation uses synthetic customers and is not a
+production load benchmark.
+
+The Kubernetes monitoring integration requires an existing
+Prometheus Operator and Grafana installation.
+
+The deployment is validated locally on Docker Desktop Kubernetes.
+Production cloud deployment, authentication, TLS and alerting
+policies are outside the current implementation.
 

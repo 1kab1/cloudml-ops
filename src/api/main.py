@@ -3,6 +3,8 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from src.api.schemas import (
     BatchPredictionRequest,
@@ -13,6 +15,9 @@ from src.api.schemas import (
     ReadinessResponse,
 )
 from src.api.service import ModelService
+from src.monitoring.inference import instrument_prediction
+from src.monitoring.metrics import MODEL_READY
+from src.monitoring.middleware import prometheus_middleware
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +37,12 @@ async def lifespan(app: FastAPI):
     except Exception:
         logger.exception("Model loading failed.")
 
-    yield
+    MODEL_READY.set(int(service.is_ready))
+
+    try:
+        yield
+    finally:
+        MODEL_READY.set(0)
 
 
 app = FastAPI(
@@ -41,6 +51,17 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+app.middleware("http")(prometheus_middleware)
+
+
+@app.get("/metrics", tags=["Monitoring"])
+def metrics():
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+    )
 
 
 def get_service(request: Request) -> ModelService:
@@ -107,7 +128,10 @@ def predict(
     request: Request,
 ):
     service = require_model(request)
-    return service.predict(customer)
+    return instrument_prediction(
+        lambda: service.predict(customer),
+        "single",
+    )
 
 
 @app.post(
@@ -121,7 +145,10 @@ def predict_batch(
 ):
     service = require_model(request)
 
-    predictions = service.predict_batch(payload.customers)
+    predictions = instrument_prediction(
+        lambda: service.predict_batch(payload.customers),
+        "batch",
+    )
 
     return BatchPredictionResponse(
         count=len(predictions),

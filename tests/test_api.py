@@ -241,10 +241,190 @@ def test_service_prediction_without_model(customer):
 
 
 def test_service_empty_batch(client):
-    from src.api.service import ModelService
+    service = client.app.state.model_service
 
-    service = ModelService()
-    service.load()
+    assert service.is_ready
 
     with pytest.raises(ValueError):
         service.predict_batch([])
+
+
+def metric_value(name, labels=None):
+    from prometheus_client import REGISTRY
+
+    value = REGISTRY.get_sample_value(name, labels or {})
+    return 0.0 if value is None else value
+
+
+def test_metrics_endpoint(client):
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "text/plain" in response.headers["content-type"]
+    assert "cloudml_http_requests_total" in response.text
+    assert "cloudml_http_request_duration_seconds" in response.text
+    assert "cloudml_predictions_total" in response.text
+    assert "cloudml_prediction_duration_seconds" in response.text
+    assert "cloudml_prediction_errors_total" in response.text
+    assert "cloudml_model_ready 1.0" in response.text
+
+
+def test_http_request_counter(client):
+    labels = {
+        "method": "GET",
+        "endpoint": "/health",
+        "status_code": "200",
+    }
+
+    before = metric_value("cloudml_http_requests_total", labels)
+
+    assert client.get("/health").status_code == 200
+
+    after = metric_value("cloudml_http_requests_total", labels)
+
+    assert after == before + 1
+
+
+def test_http_request_duration(client):
+    labels = {
+        "method": "GET",
+        "endpoint": "/health",
+    }
+
+    name = "cloudml_http_request_duration_seconds_count"
+    before = metric_value(name, labels)
+
+    client.get("/health")
+
+    assert metric_value(name, labels) == before + 1
+
+
+def test_single_prediction_counter(client, customer):
+    before = sum(
+        metric_value(
+            "cloudml_predictions_total",
+            {"prediction_class": label},
+        )
+        for label in ("churn", "no_churn")
+    )
+
+    response = client.post("/predict", json=customer)
+
+    assert response.status_code == 200
+
+    after = sum(
+        metric_value(
+            "cloudml_predictions_total",
+            {"prediction_class": label},
+        )
+        for label in ("churn", "no_churn")
+    )
+
+    assert after == before + 1
+
+
+def test_batch_prediction_counter(client, customer):
+    before = sum(
+        metric_value(
+            "cloudml_predictions_total",
+            {"prediction_class": label},
+        )
+        for label in ("churn", "no_churn")
+    )
+
+    response = client.post(
+        "/predict/batch",
+        json={"customers": [customer, customer, customer]},
+    )
+
+    assert response.status_code == 200
+
+    after = sum(
+        metric_value(
+            "cloudml_predictions_total",
+            {"prediction_class": label},
+        )
+        for label in ("churn", "no_churn")
+    )
+
+    assert after == before + 3
+
+
+def test_prediction_duration_metric(client, customer):
+    name = "cloudml_prediction_duration_seconds_count"
+    labels = {"prediction_type": "single"}
+
+    before = metric_value(name, labels)
+
+    response = client.post("/predict", json=customer)
+
+    assert response.status_code == 200
+    assert metric_value(name, labels) == before + 1
+
+
+def test_validation_error_metric(client, customer):
+    labels = {
+        "method": "POST",
+        "endpoint": "/predict",
+        "status_code": "422",
+    }
+
+    before = metric_value("cloudml_http_requests_total", labels)
+
+    invalid_customer = {**customer, "tenure": -5}
+
+    response = client.post("/predict", json=invalid_customer)
+
+    assert response.status_code == 422
+
+    assert metric_value("cloudml_http_requests_total", labels) == before + 1
+
+
+def test_unmatched_endpoint_metric(client):
+    labels = {
+        "method": "GET",
+        "endpoint": "unmatched",
+        "status_code": "404",
+    }
+
+    before = metric_value("cloudml_http_requests_total", labels)
+
+    assert client.get("/unknown-monitoring-test").status_code == 404
+
+    assert metric_value("cloudml_http_requests_total", labels) == before + 1
+
+
+def test_metrics_scrapes_are_excluded(client):
+    labels = {
+        "method": "GET",
+        "endpoint": "/metrics",
+        "status_code": "200",
+    }
+
+    before = metric_value("cloudml_http_requests_total", labels)
+
+    client.get("/metrics")
+    client.get("/metrics")
+
+    assert metric_value("cloudml_http_requests_total", labels) == before
+
+
+def test_prediction_failure_metric():
+    from src.monitoring.inference import instrument_prediction
+
+    labels = {"prediction_type": "single"}
+    name = "cloudml_prediction_errors_total"
+
+    before = metric_value(name, labels)
+
+    def failing_operation():
+        raise RuntimeError("Simulated inference failure")
+
+    with pytest.raises(RuntimeError):
+        instrument_prediction(failing_operation, "single")
+
+    assert metric_value(name, labels) == before + 1
+
+
+def test_model_readiness_metric(client):
+    assert metric_value("cloudml_model_ready") == 1.0

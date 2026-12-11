@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cloudml-api-monitor
+  namespace: cloudml-ops
+  labels:
+    release: monitoring
+    app: cloudml-api
+spec:
+  namespaceSelector:
+    matchNames:
+      - cloudml-ops
+  selector:
+    matchLabels:
+      app: cloudml-api
+  endpoints:
+    - port: http
+      path: /metrics
+      honorLabels: true
+      interval: 15s
+      scrapeTimeout: 10s
+

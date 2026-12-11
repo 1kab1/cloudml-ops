@@ -1,6 +1,6 @@
 services:
   api:
-    image: cloudml-ops:1.0.0
+    image: cloudml-ops:1.1.0
     build:
       context: .
       dockerfile: Dockerfile
@@ -17,7 +17,7 @@ services:
       - cloudml-network
 
   mlflow:
-    image: cloudml-ops:1.0.0
+    image: cloudml-ops:1.1.0
     container_name: cloudml-mlflow
     working_dir: /app
     command:
@@ -56,3 +56,4 @@ networks:
 
 volumes:
   mlflow-data:
+

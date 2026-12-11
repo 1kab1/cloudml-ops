@@ -24,7 +24,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: api
-          image: cloudml-ops:1.0.0
+          image: cloudml-ops:1.1.0
           imagePullPolicy: Never
           ports:
             - name: http
@@ -74,3 +74,4 @@ spec:
         - name: models
           persistentVolumeClaim:
             claimName: cloudml-models-pvc
+
