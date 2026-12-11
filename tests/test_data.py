@@ -7,18 +7,17 @@ from src.data.validate import REQUIRED_COLUMNS, validate_dataset
 
 @pytest.fixture
 def valid_dataframe():
-    data = {
-        column: ["example", "example"]
-        for column in REQUIRED_COLUMNS
-    }
+    data = {column: ["example", "example"] for column in REQUIRED_COLUMNS}
 
-    data.update({
-        "customerID": ["C001", "C002"],
-        "Churn": ["Yes", "No"],
-        "tenure": [12, 24],
-        "MonthlyCharges": [50.0, 75.0],
-        "TotalCharges": [600.0, 1800.0],
-    })
+    data.update(
+        {
+            "customerID": ["C001", "C002"],
+            "Churn": ["Yes", "No"],
+            "tenure": [12, 24],
+            "MonthlyCharges": [50.0, 75.0],
+            "TotalCharges": [600.0, 1800.0],
+        }
+    )
 
     return pd.DataFrame(data)
 

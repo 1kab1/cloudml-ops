@@ -15,10 +15,7 @@ from src.models.train import (
 def training_data():
     size = 40
 
-    X = pd.DataFrame({
-        column: ["Yes", "No"] * 20
-        for column in CATEGORICAL_FEATURES
-    })
+    X = pd.DataFrame({column: ["Yes", "No"] * 20 for column in CATEGORICAL_FEATURES})
 
     X["SeniorCitizen"] = [0, 1] * 20
     X["tenure"] = np.arange(1, size + 1)
@@ -51,9 +48,7 @@ def test_candidate_models():
 def test_model_training(model_name, training_data):
     X, y = training_data
 
-    model = create_model_pipeline(
-        get_models()[model_name]
-    )
+    model = create_model_pipeline(get_models()[model_name])
 
     model.fit(X, y)
 
@@ -75,9 +70,7 @@ def test_model_training(model_name, training_data):
 def test_evaluation_metrics(training_data):
     X, y = training_data
 
-    model = create_model_pipeline(
-        get_models()["logistic_regression"]
-    )
+    model = create_model_pipeline(get_models()["logistic_regression"])
 
     model.fit(X, y)
     metrics = evaluate_model(model, X, y)
@@ -106,9 +99,7 @@ def test_evaluation_metrics(training_data):
 def test_model_serialization(training_data, tmp_path):
     X, y = training_data
 
-    model = create_model_pipeline(
-        get_models()["gradient_boosting"]
-    )
+    model = create_model_pipeline(get_models()["gradient_boosting"])
 
     model.fit(X, y)
 
@@ -131,9 +122,7 @@ def test_model_serialization(training_data, tmp_path):
 def test_model_handles_missing_values(training_data):
     X, y = training_data
 
-    model = create_model_pipeline(
-        get_models()["gradient_boosting"]
-    )
+    model = create_model_pipeline(get_models()["gradient_boosting"])
 
     model.fit(X, y)
 
@@ -148,9 +137,7 @@ def test_model_handles_missing_values(training_data):
 def test_model_handles_unknown_categories(training_data):
     X, y = training_data
 
-    model = create_model_pipeline(
-        get_models()["gradient_boosting"]
-    )
+    model = create_model_pipeline(get_models()["gradient_boosting"])
 
     model.fit(X, y)
 

@@ -5,7 +5,6 @@ import joblib
 import mlflow
 import numpy as np
 import yaml
-
 from sklearn.ensemble import (
     GradientBoostingClassifier,
     RandomForestClassifier,
@@ -13,12 +12,12 @@ from sklearn.ensemble import (
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    roc_auc_score,
     average_precision_score,
     confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
 )
 from sklearn.model_selection import (
     StratifiedKFold,
@@ -27,10 +26,16 @@ from sklearn.model_selection import (
 from sklearn.pipeline import Pipeline
 
 from src.data.ingest import load_dataset
-from src.data.validate import validate_dataset
 from src.data.preprocess import (
     create_preprocessor,
     split_dataset,
+)
+from src.data.validate import validate_dataset
+from src.models.tracking import (
+    configure_tracking,
+    dataset_fingerprint,
+    log_candidate,
+    log_selected_model,
 )
 
 
@@ -58,10 +63,12 @@ def get_models(random_state=42):
 
 
 def create_model_pipeline(model):
-    return Pipeline([
-        ("preprocessor", create_preprocessor()),
-        ("classifier", model),
-    ])
+    return Pipeline(
+        [
+            ("preprocessor", create_preprocessor()),
+            ("classifier", model),
+        ]
+    )
 
 
 def evaluate_model(model, X_test, y_test):
@@ -69,42 +76,16 @@ def evaluate_model(model, X_test, y_test):
     probabilities = model.predict_proba(X_test)[:, 1]
 
     return {
-        "accuracy": float(
-            accuracy_score(y_test, predictions)
-        ),
-        "precision": float(
-            precision_score(
-                y_test, predictions, zero_division=0
-            )
-        ),
-        "recall": float(
-            recall_score(
-                y_test, predictions, zero_division=0
-            )
-        ),
-        "f1": float(
-            f1_score(
-                y_test, predictions, zero_division=0
-            )
-        ),
-        "roc_auc": float(
-            roc_auc_score(y_test, probabilities)
-        ),
-        "average_precision": float(
-            average_precision_score(y_test, probabilities)
-        ),
+        "accuracy": float(accuracy_score(y_test, predictions)),
+        "precision": float(precision_score(y_test, predictions, zero_division=0)),
+        "recall": float(recall_score(y_test, predictions, zero_division=0)),
+        "f1": float(f1_score(y_test, predictions, zero_division=0)),
+        "roc_auc": float(roc_auc_score(y_test, probabilities)),
+        "average_precision": float(average_precision_score(y_test, probabilities)),
         "confusion_matrix": confusion_matrix(
             y_test, predictions, labels=[0, 1]
         ).tolist(),
     }
-
-
-from src.models.tracking import (
-    configure_tracking,
-    dataset_fingerprint,
-    log_candidate,
-    log_selected_model,
-)
 
 
 def train():
@@ -203,9 +184,7 @@ def run_training():
 
     best_pipeline.fit(X_train, y_train)
 
-    test_metrics = evaluate_model(
-        best_pipeline, X_test, y_test
-    )
+    test_metrics = evaluate_model(best_pipeline, X_test, y_test)
 
     report = {
         "best_model": best_name,
@@ -218,19 +197,11 @@ def run_training():
         "test_metrics": test_metrics,
     }
 
-    model_path = Path(
-        config["artifacts"]["model_path"]
-    )
-    metrics_path = Path(
-        config["artifacts"]["metrics_path"]
-    )
+    model_path = Path(config["artifacts"]["model_path"])
+    metrics_path = Path(config["artifacts"]["metrics_path"])
 
-    model_path.parent.mkdir(
-        parents=True, exist_ok=True
-    )
-    metrics_path.parent.mkdir(
-        parents=True, exist_ok=True
-    )
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
 
     joblib.dump(best_pipeline, model_path)
 

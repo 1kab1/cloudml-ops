@@ -1,6 +1,5 @@
 import pandas as pd
 
-
 REQUIRED_COLUMNS = {
     "customerID",
     "gender",
@@ -56,18 +55,14 @@ def validate_dataset(df: pd.DataFrame) -> dict:
         if values.isna().any() or (values < 0).any():
             raise ValueError(f"Invalid values in {column}")
 
-    total_charges = pd.to_numeric(
-        df["TotalCharges"], errors="coerce"
-    )
+    total_charges = pd.to_numeric(df["TotalCharges"], errors="coerce")
 
     return {
         "rows": len(df),
         "columns": len(df.columns),
         "duplicate_rows": int(df.duplicated().sum()),
         "missing_values": int(df.isna().sum().sum()),
-        "invalid_or_missing_total_charges": int(
-            total_charges.isna().sum()
-        ),
+        "invalid_or_missing_total_charges": int(total_charges.isna().sum()),
         "churn_rate": float((df["Churn"] == "Yes").mean()),
         "status": "passed",
     }

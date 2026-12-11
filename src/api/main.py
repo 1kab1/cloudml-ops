@@ -14,19 +14,14 @@ from src.api.schemas import (
 )
 from src.api.service import ModelService
 
-
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     service = ModelService(
-        model_path=os.getenv(
-            "MODEL_PATH", "models/churn_model.joblib"
-        ),
-        metrics_path=os.getenv(
-            "METRICS_PATH", "models/metrics.json"
-        ),
+        model_path=os.getenv("MODEL_PATH", "models/churn_model.joblib"),
+        metrics_path=os.getenv("METRICS_PATH", "models/metrics.json"),
     )
 
     app.state.model_service = service
@@ -42,10 +37,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="CloudML Ops API",
-    description=(
-        "Customer churn prediction API powered by "
-        "scikit-learn and MLflow."
-    ),
+    description=("Customer churn prediction API powered by scikit-learn and MLflow."),
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -129,9 +121,7 @@ def predict_batch(
 ):
     service = require_model(request)
 
-    predictions = service.predict_batch(
-        payload.customers
-    )
+    predictions = service.predict_batch(payload.customers)
 
     return BatchPredictionResponse(
         count=len(predictions),

@@ -3,7 +3,6 @@ import json
 import joblib
 import pandas as pd
 import pytest
-
 from fastapi.testclient import TestClient
 
 from src.api.main import app
@@ -47,16 +46,12 @@ def client(customer, tmp_path, monkeypatch):
         row = customer.copy()
         row["tenure"] = i + 1
         row["TotalCharges"] = 95.50 * (i + 1)
-        row["Contract"] = (
-            "Month-to-month" if i < 10 else "Two year"
-        )
+        row["Contract"] = "Month-to-month" if i < 10 else "Two year"
 
         rows.append(row)
         labels.append(int(i < 10))
 
-    model = create_model_pipeline(
-        get_models()["logistic_regression"]
-    )
+    model = create_model_pipeline(get_models()["logistic_regression"])
 
     model.fit(pd.DataFrame(rows), labels)
 
@@ -66,12 +61,14 @@ def client(customer, tmp_path, monkeypatch):
     joblib.dump(model, model_path)
 
     metrics_path.write_text(
-        json.dumps({
-            "best_model": "logistic_regression",
-            "selection_metric": "roc_auc",
-            "best_cv_score": 0.85,
-            "test_metrics": {"accuracy": 0.80},
-        }),
+        json.dumps(
+            {
+                "best_model": "logistic_regression",
+                "selection_metric": "roc_auc",
+                "best_cv_score": 0.85,
+                "test_metrics": {"accuracy": 0.80},
+            }
+        ),
         encoding="utf-8",
     )
 
@@ -120,8 +117,7 @@ def test_single_prediction(client, customer):
     assert result["prediction"] in (0, 1)
     assert 0 <= result["churn_probability"] <= 1
     assert result["churn_label"] == (
-        "Churn" if result["prediction"] == 1
-        else "No churn"
+        "Churn" if result["prediction"] == 1 else "No churn"
     )
 
 
@@ -140,9 +136,7 @@ def test_batch_prediction(client, customer):
 
 
 def test_single_batch_consistency(client, customer):
-    single = client.post(
-        "/predict", json=customer
-    ).json()
+    single = client.post("/predict", json=customer).json()
 
     batch = client.post(
         "/predict/batch",
@@ -231,8 +225,26 @@ def test_model_unavailable(tmp_path, monkeypatch, customer):
         assert unavailable_client.get("/ready").status_code == 503
         assert unavailable_client.get("/model/info").status_code == 503
 
-        response = unavailable_client.post(
-            "/predict", json=customer
-        )
+        response = unavailable_client.post("/predict", json=customer)
 
         assert response.status_code == 503
+
+
+def test_service_prediction_without_model(customer):
+    from src.api.schemas import CustomerFeatures
+    from src.api.service import ModelService
+
+    service = ModelService()
+
+    with pytest.raises(RuntimeError):
+        service.predict(CustomerFeatures(**customer))
+
+
+def test_service_empty_batch(client):
+    from src.api.service import ModelService
+
+    service = ModelService()
+    service.load()
+
+    with pytest.raises(ValueError):
+        service.predict_batch([])

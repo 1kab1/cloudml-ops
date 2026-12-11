@@ -16,19 +16,18 @@ from src.data.preprocess import (
 def sample_dataframe():
     size = 20
 
-    data = {
-        column: ["Yes", "No"] * 10
-        for column in CATEGORICAL_FEATURES
-    }
+    data = {column: ["Yes", "No"] * 10 for column in CATEGORICAL_FEATURES}
 
-    data.update({
-        "customerID": [f"C{i:03d}" for i in range(size)],
-        "SeniorCitizen": [0, 1] * 10,
-        "tenure": list(range(1, size + 1)),
-        "MonthlyCharges": [50.0 + i for i in range(size)],
-        "TotalCharges": [100.0 * i for i in range(size)],
-        "Churn": ["No", "Yes"] * 10,
-    })
+    data.update(
+        {
+            "customerID": [f"C{i:03d}" for i in range(size)],
+            "SeniorCitizen": [0, 1] * 10,
+            "tenure": list(range(1, size + 1)),
+            "MonthlyCharges": [50.0 + i for i in range(size)],
+            "TotalCharges": [100.0 * i for i in range(size)],
+            "Churn": ["No", "Yes"] * 10,
+        }
+    )
 
     return pd.DataFrame(data)
 
@@ -43,17 +42,13 @@ def test_feature_columns(sample_dataframe):
 
 
 def test_numeric_conversion(sample_dataframe):
-    sample_dataframe["TotalCharges"] = (
-        sample_dataframe["TotalCharges"].astype(str)
-    )
+    sample_dataframe["TotalCharges"] = sample_dataframe["TotalCharges"].astype(str)
     sample_dataframe.loc[0, "TotalCharges"] = " "
 
     features = prepare_features(sample_dataframe)
 
     assert pd.isna(features.loc[0, "TotalCharges"])
-    assert pd.api.types.is_numeric_dtype(
-        features["TotalCharges"]
-    )
+    assert pd.api.types.is_numeric_dtype(features["TotalCharges"])
 
 
 def test_target_encoding(sample_dataframe):
@@ -73,9 +68,7 @@ def test_invalid_target(sample_dataframe):
 
 
 def test_stratified_split(sample_dataframe):
-    X_train, X_test, y_train, y_test = split_dataset(
-        sample_dataframe
-    )
+    X_train, X_test, y_train, y_test = split_dataset(sample_dataframe)
 
     assert len(X_train) == 16
     assert len(X_test) == 4
@@ -124,15 +117,10 @@ def test_preprocessor_not_refitted_on_test_data(sample_dataframe):
     preprocessor = create_preprocessor()
     preprocessor.fit(X_train)
 
-    scaler = (
-        preprocessor.named_transformers_["numeric"]
-        .named_steps["scaler"]
-    )
+    scaler = preprocessor.named_transformers_["numeric"].named_steps["scaler"]
 
     original_mean = scaler.mean_.copy()
 
     preprocessor.transform(X_test)
 
-    np.testing.assert_array_equal(
-        scaler.mean_, original_mean
-    )
+    np.testing.assert_array_equal(scaler.mean_, original_mean)

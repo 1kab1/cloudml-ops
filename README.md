@@ -1,4 +1,10 @@
-# CloudML Ops
+﻿# CloudML Ops
+
+[![CI](https://github.com/1kab1/cloudml-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/1kab1/cloudml-ops/actions/workflows/ci.yml)
+[![Docker](https://github.com/1kab1/cloudml-ops/actions/workflows/docker.yml/badge.svg)](https://github.com/1kab1/cloudml-ops/actions/workflows/docker.yml)
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Tests](https://img.shields.io/badge/tests-47%20passed-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-65.24%25-brightgreen)
 
 An end-to-end cloud-native MLOps platform for customer churn prediction.
 
@@ -154,8 +160,8 @@ Dashboard: http://127.0.0.1:5000
 
 ## Current Testing Status
 
-- 45 automated tests passing
-- 65% overall source code coverage
+- 47 automated tests passing
+- 65.24% overall source code coverage
 - Successful end-to-end training execution
 - Verified MLflow model loading
 - Matching predictions and probabilities on ten sampled records
@@ -285,10 +291,80 @@ Verified deployment results:
 - Both Docker Compose services healthy
 - Remote MLflow metric and artifact logging verified
 - Database and artifact persistence verified
-- 45 automated tests passing
-- 65% overall source code coverage
+- 47 automated tests passing
+- 65.24% overall source code coverage
 
 This deployment is intended for local development and
 demonstration. Production authentication, TLS and
 managed cloud infrastructure are not configured.
+
+
+
+## Continuous Integration and Delivery
+
+The project includes two GitHub Actions workflows.
+
+### Continuous Integration
+
+- Python 3.12.10 environment
+- Pinned Linux-compatible dependencies
+- Ruff linting and formatting checks
+- 47 automated tests
+- Minimum 65% source code coverage
+- HTML, XML and JUnit test reports
+- Automated report artifact uploads
+
+### Docker Build and Integration
+
+- Reproducible dataset downloading
+- SHA-256 dataset integrity verification
+- Automated model training
+- Docker image building
+- FastAPI and MLflow health checks
+- Nine HTTP container integration checks
+- Remote MLflow metric and artifact logging
+- Automated container cleanup
+
+### Container Registry
+
+The Docker workflow is configured to publish verified
+images to GitHub Container Registry:
+
+    ghcr.io/1kab1/cloudml-ops:latest
+    ghcr.io/1kab1/cloudml-ops:sha-<commit>
+
+Publishing is restricted to successful main-branch runs.
+Pull requests perform validation without publishing.
+
+The container image requires separately generated model
+artifacts mounted into the models directory.
+
+### Local Quality Verification
+
+    python -m ruff check src tests scripts
+    python -m ruff format --check src tests scripts
+    python -m pytest -q tests --cov=src --cov-fail-under=65
+
+### Reproducible Training
+
+    python scripts/download_dataset.py
+    python -m src.data.validate
+    python -m src.models.train
+
+### Container Integration Tests
+
+    docker compose up -d --wait
+    python scripts/test_api_docker.py
+    python scripts/test_mlflow_docker.py
+
+Local verification results:
+
+- 47 automated tests passed
+- 65.24% source code coverage
+- Nine API container integration checks passed
+- MLflow tracking integration passed
+- Dataset integrity verification passed
+
+GitHub-hosted workflow execution and registry publishing
+remain pending until the repository is published.
 

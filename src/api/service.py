@@ -28,22 +28,16 @@ class ModelService:
     def load(self):
         """Load the trained model and evaluation metadata."""
         if not self.model_path.is_file():
-            raise FileNotFoundError(
-                f"Model not found: {self.model_path}"
-            )
+            raise FileNotFoundError(f"Model not found: {self.model_path}")
 
         model = joblib.load(self.model_path)
         metrics = {}
 
         if self.metrics_path.is_file():
-            with self.metrics_path.open(
-                encoding="utf-8"
-            ) as file:
+            with self.metrics_path.open(encoding="utf-8") as file:
                 metrics = json.load(file)
 
-        self.model_name = metrics.get(
-            "best_model", "unknown"
-        )
+        self.model_name = metrics.get("best_model", "unknown")
         self.metrics = metrics
         self.model = model
 
@@ -69,10 +63,7 @@ class ModelService:
         if not customers:
             raise ValueError("Customer list cannot be empty.")
 
-        df = pd.DataFrame([
-            customer.model_dump()
-            for customer in customers
-        ])
+        df = pd.DataFrame([customer.model_dump() for customer in customers])
 
         features = prepare_features(df)
 
@@ -83,15 +74,10 @@ class ModelService:
             PredictionResponse(
                 prediction=int(prediction),
                 churn_probability=float(probability),
-                churn_label=(
-                    "Churn" if prediction == 1
-                    else "No churn"
-                ),
+                churn_label=("Churn" if prediction == 1 else "No churn"),
                 model_name=self.model_name,
             )
-            for prediction, probability in zip(
-                predictions, probabilities
-            )
+            for prediction, probability in zip(predictions, probabilities)
         ]
 
     def get_model_info(self):
@@ -99,13 +85,7 @@ class ModelService:
         return {
             "model_name": self.model_name,
             "model_loaded": self.is_ready,
-            "selection_metric": self.metrics.get(
-                "selection_metric"
-            ),
-            "best_cv_score": self.metrics.get(
-                "best_cv_score"
-            ),
-            "test_metrics": self.metrics.get(
-                "test_metrics", {}
-            ),
+            "selection_metric": self.metrics.get("selection_metric"),
+            "best_cv_score": self.metrics.get("best_cv_score"),
+            "test_metrics": self.metrics.get("test_metrics", {}),
         }

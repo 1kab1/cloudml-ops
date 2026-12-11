@@ -2,12 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 YesNo = Literal["Yes", "No"]
 
-InternetServiceOption = Literal[
-    "Yes", "No", "No internet service"
-]
+InternetServiceOption = Literal["Yes", "No", "No internet service"]
 
 
 class CustomerFeatures(BaseModel):
@@ -26,13 +23,9 @@ class CustomerFeatures(BaseModel):
     tenure: int = Field(ge=0)
 
     PhoneService: YesNo
-    MultipleLines: Literal[
-        "Yes", "No", "No phone service"
-    ]
+    MultipleLines: Literal["Yes", "No", "No phone service"]
 
-    InternetService: Literal[
-        "DSL", "Fiber optic", "No"
-    ]
+    InternetService: Literal["DSL", "Fiber optic", "No"]
 
     OnlineSecurity: InternetServiceOption
     OnlineBackup: InternetServiceOption

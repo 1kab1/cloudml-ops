@@ -28,10 +28,7 @@ artifacts = client.list_artifacts(run_id)
 
 assert saved_run.info.status == "FINISHED"
 assert saved_run.data.metrics["integration_check"] == 1.0
-assert any(
-    artifact.path == "integration_report.json"
-    for artifact in artifacts
-)
+assert any(artifact.path == "integration_report.json" for artifact in artifacts)
 
 print("Tracking URI:", TRACKING_URI)
 print("Run ID:", run_id)

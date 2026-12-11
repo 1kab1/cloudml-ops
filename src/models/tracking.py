@@ -3,23 +3,18 @@ from pathlib import Path
 
 import mlflow
 import mlflow.sklearn
+from mlflow.models import infer_signature
 
 from src.data.preprocess import NUMERIC_FEATURES
-
-from mlflow.models import infer_signature
 
 
 def configure_tracking(config):
     """Configure the MLflow tracking backend."""
     tracking_config = config["mlflow"]
 
-    mlflow.set_tracking_uri(
-        tracking_config["tracking_uri"]
-    )
+    mlflow.set_tracking_uri(tracking_config["tracking_uri"])
 
-    mlflow.set_experiment(
-        tracking_config["experiment_name"]
-    )
+    mlflow.set_experiment(tracking_config["experiment_name"])
 
 
 def dataset_fingerprint(path):
@@ -42,12 +37,8 @@ def log_candidate(name, model, scores):
         mlflow.log_param("model_name", name)
         mlflow.log_params(model.get_params())
 
-        mlflow.log_metric(
-            "cv_roc_auc_mean", float(scores.mean())
-        )
-        mlflow.log_metric(
-            "cv_roc_auc_std", float(scores.std())
-        )
+        mlflow.log_metric("cv_roc_auc_mean", float(scores.mean()))
+        mlflow.log_metric("cv_roc_auc_std", float(scores.std()))
 
         for index, score in enumerate(scores, start=1):
             mlflow.log_metric(

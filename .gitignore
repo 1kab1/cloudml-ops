@@ -59,3 +59,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# CI test reports
+coverage.xml
+test-results.xml
