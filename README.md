@@ -154,8 +154,8 @@ Dashboard: http://127.0.0.1:5000
 
 ## Current Testing Status
 
-- 25 automated tests passing
-- 45% overall source code coverage
+- 45 automated tests passing
+- 65% overall source code coverage
 - Successful end-to-end training execution
 - Verified MLflow model loading
 - Matching predictions and probabilities on ten sampled records
@@ -164,6 +164,57 @@ Dashboard: http://127.0.0.1:5000
 
     python -m pytest -v --cov=src --cov-report=term-missing
 
-Automated integration coverage, API serving, containerization,
+Additional integration coverage, containerization,
 CI/CD, infrastructure and monitoring are planned next.
+
+
+## REST API
+
+CloudML Ops exposes its trained machine learning model
+through a FastAPI REST service.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | / | Service information |
+| GET | /health | Liveness check |
+| GET | /ready | Model readiness |
+| POST | /predict | Single customer prediction |
+| POST | /predict/batch | Batch customer predictions |
+| GET | /model/info | Model metadata and metrics |
+| GET | /docs | Interactive Swagger documentation |
+
+### API Features
+
+- Pydantic validation of 19 customer features
+- Model loading during application startup
+- Single and vectorized batch inference
+- Batch support for up to 1,000 customers
+- HTTP 422 responses for invalid inputs
+- HTTP 503 responses when the model is unavailable
+- Configurable model and metrics paths
+- OpenAPI 3.1 documentation
+
+### Start the API
+
+    python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000
+
+Swagger documentation: http://127.0.0.1:8000/docs
+
+### Sample Prediction
+
+    {
+        "prediction": 1,
+        "churn_probability": 0.7917938073976576,
+        "churn_label": "Churn",
+        "model_name": "gradient_boosting"
+    }
+
+### API Testing
+
+The API test suite uses synthetic customer data and temporary
+model artifacts, allowing tests to run independently of the
+original dataset and a running HTTP server.
+
 
