@@ -21,7 +21,7 @@ spec:
       automountServiceAccountToken: false
       initContainers:
         - name: storage-permissions
-          image: cloudml-ops:1.0.0
+          image: cloudml-ops:1.1.0
           imagePullPolicy: Never
           command:
             - sh
@@ -35,7 +35,7 @@ spec:
               mountPath: /app/tracking
       containers:
         - name: mlflow
-          image: cloudml-ops:1.0.0
+          image: cloudml-ops:1.1.0
           imagePullPolicy: Never
           command:
             - mlflow

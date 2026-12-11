@@ -62,16 +62,16 @@ IBM Telco Customer Churn sample dataset.
 - [x] Dataset validation
 - [x] Automated data tests
 - [x] Dependency version locking
-- [ ] Data preprocessing
-- [ ] Model training and evaluation
-- [ ] MLflow experiment tracking
-- [ ] FastAPI model serving
-- [ ] Docker containerization
-- [ ] GitHub Actions CI/CD
-- [ ] Kubernetes deployment
-- [ ] Terraform infrastructure
-- [ ] Prometheus and Grafana monitoring
-- [ ] Integration testing
+- [x] Data preprocessing
+- [x] Model training and evaluation
+- [x] MLflow experiment tracking
+- [x] FastAPI model serving
+- [x] Docker containerization
+- [x] GitHub Actions CI/CD
+- [x] Kubernetes deployment
+- [x] Terraform infrastructure
+- [x] Prometheus and Grafana monitoring
+- [x] Integration testing
 - [ ] Version 1.0.0 release
 
 ## Local Development
@@ -99,8 +99,8 @@ IBM Telco Customer Churn sample dataset.
 
 ## Project Status
 
-Under active development. Technologies listed in the stack include
-planned integrations that have not yet been implemented.
+Core implementation completed and validated locally.
+GitHub-hosted CI/CD execution and public release verification are pending.
 
 ## Machine Learning Pipeline
 
@@ -170,8 +170,8 @@ Dashboard: http://127.0.0.1:5000
 
     python -m pytest -v --cov=src --cov-report=term-missing
 
-Additional integration coverage, containerization,
-CI/CD, infrastructure and monitoring are planned next.
+Containerization, CI/CD configuration, Kubernetes infrastructure
+and operational monitoring have been implemented and tested locally.
 
 
 ## REST API
@@ -190,6 +190,7 @@ through a FastAPI REST service.
 | POST | /predict/batch | Batch customer predictions |
 | GET | /model/info | Model metadata and metrics |
 | GET | /docs | Interactive Swagger documentation |
+| GET | /metrics | Prometheus metrics |
 
 ### API Features
 

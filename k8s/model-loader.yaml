@@ -7,7 +7,7 @@ spec:
   restartPolicy: Never
   containers:
     - name: model-loader
-      image: cloudml-ops:1.0.0
+      image: cloudml-ops:1.1.0
       imagePullPolicy: Never
       command: ["sleep", "3600"]
       securityContext:

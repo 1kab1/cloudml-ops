@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -93,8 +94,8 @@ jobs:
         run: |
           IMAGE="ghcr.io/1kab1/cloudml-ops"
 
-          docker tag cloudml-ops:1.0.0 "$IMAGE:latest"
-          docker tag cloudml-ops:1.0.0 "$IMAGE:sha-${GITHUB_SHA::7}"
+          docker tag cloudml-ops:1.1.0 "$IMAGE:latest"
+          docker tag cloudml-ops:1.1.0 "$IMAGE:sha-${GITHUB_SHA::7}"
 
           docker push "$IMAGE:latest"
           docker push "$IMAGE:sha-${GITHUB_SHA::7}"
