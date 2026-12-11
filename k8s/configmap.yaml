@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudml-config
+  namespace: cloudml-ops
+data:
+  MODEL_PATH: "/app/models/churn_model.joblib"
+  METRICS_PATH: "/app/models/metrics.json"
+  MLFLOW_TRACKING_URI: "http://cloudml-mlflow:5000"
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"

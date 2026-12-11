@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cloudml-ops
+  labels:
+    app.kubernetes.io/part-of: cloudml-ops
+    environment: development

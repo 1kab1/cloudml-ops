@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudml-mlflow
+  namespace: cloudml-ops
+  labels:
+    app: cloudml-mlflow
+spec:
+  type: ClusterIP
+  selector:
+    app: cloudml-mlflow
+  ports:
+    - name: http
+      port: 5000
+      targetPort: http
+      protocol: TCP

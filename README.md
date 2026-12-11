@@ -368,3 +368,123 @@ Local verification results:
 GitHub-hosted workflow execution and registry publishing
 remain pending until the repository is published.
 
+
+## Kubernetes Deployment
+
+CloudML Ops supports local Kubernetes deployment using Docker Desktop.
+
+### Infrastructure
+
+| Component | Configuration |
+| --- | --- |
+| Namespace | cloudml-ops |
+| FastAPI | 2 replicas |
+| MLflow | 1 replica |
+| API service | ClusterIP, port 8000 |
+| MLflow service | ClusterIP, port 5000 |
+| Model storage | 1 GiB persistent volume |
+| MLflow storage | 5 GiB persistent volume |
+| Storage class | hostpath |
+| MLflow memory request | 2 GiB |
+| MLflow memory limit | 3 GiB |
+
+### Deployment Features
+
+- Namespace isolation and centralized configuration
+- Rolling API deployments
+- Startup, readiness and liveness probes
+- CPU and memory resource limits
+- Non-root application containers
+- Read-only model storage for inference
+- Persistent MLflow database and artifact storage
+- Kubernetes service discovery
+- Automatic pod replacement
+
+### Local Access
+
+Run each port-forward command in a separate terminal:
+
+    kubectl port-forward -n cloudml-ops svc/cloudml-api 8002:8000
+    kubectl port-forward -n cloudml-ops svc/cloudml-mlflow 5002:5000
+
+- FastAPI documentation: http://localhost:8002/docs
+- MLflow dashboard: http://localhost:5002
+
+### Kubernetes Verification
+
+Verified on Docker Desktop Kubernetes:
+
+- Two healthy FastAPI replicas
+- Nine API integration checks passed
+- Single and batch model predictions
+- Consistent predictions across Docker and Kubernetes
+- Internal service connectivity
+- Automatic FastAPI pod replacement
+- MLflow pod replacement and service recovery
+- Experiment, metric, parameter and artifact persistence
+
+MLflow initially exceeded its 1 GiB memory limit. Resource
+diagnostics identified OOMKilled container terminations.
+Increasing the limit to 3 GiB reduced observed utilization
+to approximately 62.5 percent.
+
+## Terraform Infrastructure as Code
+
+Terraform manages the foundational Kubernetes infrastructure:
+
+- Application namespace
+- Model persistent volume claim
+- MLflow persistent volume claim
+
+Application deployments, services and configuration are managed
+through Kubernetes manifests.
+
+### Terraform Commands
+
+    terraform -chdir=terraform init
+    terraform -chdir=terraform fmt -check
+    terraform -chdir=terraform validate
+    terraform -chdir=terraform plan
+
+### Import Existing Infrastructure
+
+For infrastructure previously created using Kubernetes manifests:
+
+    terraform -chdir=terraform import kubernetes_namespace_v1.cloudml cloudml-ops
+    terraform -chdir=terraform import kubernetes_persistent_volume_claim_v1.models cloudml-ops/cloudml-models-pvc
+    terraform -chdir=terraform import kubernetes_persistent_volume_claim_v1.mlflow cloudml-ops/cloudml-mlflow-pvc
+
+### Infrastructure Verification
+
+Terraform successfully imported the existing infrastructure.
+
+Verified execution plan:
+
+- Resources to add: 0
+- Resources to change: 0
+- Resources to destroy: 0
+- Plan exit code: 0
+
+The namespace and persistent volume claims include prevent_destroy
+lifecycle protection.
+
+Terraform configuration and the provider lock file are version
+controlled. Local state and downloaded providers are excluded.
+
+The namespace and storage YAML manifests are retained as an
+alternative bootstrap method. Once imported, Terraform owns these
+resources. Avoid managing them through both methods simultaneously.
+
+The model-loader manifest is a temporary provisioning utility,
+not a permanent application workload. Do not apply the entire
+k8s directory indiscriminately.
+
+### Current Infrastructure Limitations
+
+- Local single-node Kubernetes environment
+- Pod-level redundancy rather than node-level high availability
+- SQLite-based MLflow tracking
+- Local hostpath persistent storage
+- Local Terraform state
+- No public cloud deployment, authentication or TLS configuration
+
