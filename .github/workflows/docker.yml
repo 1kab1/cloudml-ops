@@ -18,7 +18,7 @@ concurrency:
 jobs:
   docker-build:
     name: Build and Verify Docker Image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
