@@ -8,6 +8,32 @@
 
 An end-to-end cloud-native MLOps platform for customer churn prediction.
 
+
+## Project Highlights
+
+| Achievement | Result |
+| --- | ---: |
+| Customer records processed | 7,043 |
+| Machine learning models evaluated | 3 |
+| Holdout ROC-AUC | 0.8434 |
+| Model accuracy | 80.62% |
+| Automated tests passed | 58 |
+| Overall code coverage | 70.02% |
+| API code coverage | 100% |
+| Monitoring code coverage | 100% |
+| Kubernetes API replicas | 2 |
+| Grafana dashboard panels | 10 |
+| Synthetic traffic requests validated | 120 |
+
+## System Architecture
+
+See the [Architecture Documentation](docs/architecture.md)
+for the system diagram, architectural decisions and deployment boundaries.
+
+The platform has been validated locally using Docker Compose
+and Docker Desktop Kubernetes.
+
+
 ## Overview
 
 CloudML Ops demonstrates the machine learning lifecycle through
@@ -585,4 +611,43 @@ Prometheus Operator and Grafana installation.
 The deployment is validated locally on Docker Desktop Kubernetes.
 Production cloud deployment, authentication, TLS and alerting
 policies are outside the current implementation.
+
+
+## Platform Demonstration
+
+The following screenshots demonstrate the locally validated
+CloudML Ops platform.
+
+### MLflow Experiment Tracking
+
+Model evaluation metrics, cross-validation results and
+training/testing dataset statistics.
+
+![MLflow Experiment Tracking](docs/images/mlflow-experiments.png)
+
+### Grafana Observability Dashboard
+
+Live Kubernetes monitoring, API throughput, prediction
+distribution, inference latency and validation errors.
+
+![Grafana Observability](docs/images/grafana-dashboard.png)
+
+The HTTP error rate includes intentional validation errors
+generated during synthetic traffic testing.
+
+### FastAPI Interactive Documentation
+
+REST endpoints for single and batch predictions, health
+checks, model readiness, metadata and Prometheus metrics.
+
+![FastAPI Swagger UI](docs/images/fastapi-swagger.png)
+
+### Kubernetes Infrastructure
+
+Two healthy API replicas, one MLflow replica, internal
+services and bound persistent volume claims.
+
+![Kubernetes Workloads](docs/images/kubernetes-workloads.png)
+
+All screenshots were captured from the actual local deployment.
 
